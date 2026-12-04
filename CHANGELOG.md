@@ -1,5 +1,14 @@
 # Changelog
 
+## v13.6.0 — Phone, tablet and desktop layouts; logins that stay signed in
+
+- The route builder has layouts for phones (under 640px), tablets (640–1023px) and desktops (1024px and up): one column with 44px tap targets on phones, side-by-side fields and options on tablets, the form beside results and map on desktops. The waypoint table stacks into rows on phones.
+- Plainer look across the site: shared colour, corner and font tokens, one cyan accent, a short header instead of the banner. Site and admin tabs fit a phone screen without wrapping.
+- Logins survive container restarts and updates: the signing key is kept in `OSRM_DATA_DIR/.rogueroute-gpx/session.key`.
+- **Keep me signed in on this device** (ticked by default) keeps a login for 30 days; unticked, it ends when the browser closes (at most 12 hours).
+- Password managers can save the admin login (user name `admin`), and the password field has a Show button.
+- The session cookie is SameSite=Lax, so `/admin` opened from a bookmark or another site's link stays logged in. The same-site check uses `Sec-Fetch-Site`, so logins work behind a reverse proxy that rewrites the Host header; cross-site logins are still refused.
+
 ## v13.5.2 — Take built-in regions off the region list
 
 - **Delete files** in `/admin` now also takes the region off the list, including built-in regions such as Europe and United States mainland. Before, a built-in region stayed on the list as missing after its files were deleted, with no way to remove it. Regions without files show **Remove from list**.

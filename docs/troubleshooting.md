@@ -85,8 +85,13 @@ region manually in the Map region panel.
   `./rogueroute-gpx restart`.
 - "Too many failed attempts": wait a minute. Behind a reverse proxy, make sure it sends
   `X-Forwarded-For`, or every visitor shares one limit.
-- Logged out unexpectedly: logins last 12 hours, and a restart, an update or a new password
-  logs everyone out.
+- Logged out unexpectedly: without **Keep me signed in** the login ends when the browser closes;
+  with it, after 30 days. A new password logs everyone out. If every restart logs you out, the
+  log shows "Could not save the login session key": make `OSRM_DATA_DIR` writable
+  (`sudo ./rogueroute-gpx permissions`).
+- "Log in from this site" behind a reverse proxy: only on very old browsers, which do not send
+  `Sec-Fetch-Site`. Make the proxy pass the original `Host` (nginx:
+  `proxy_set_header Host $host;`).
 - Behind HTTPS the session cookie is marked Secure when the proxy sends
   `X-Forwarded-Proto: https`.
 

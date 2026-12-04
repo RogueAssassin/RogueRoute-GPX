@@ -793,6 +793,50 @@ button.downloader-row small {
   opacity: 0.5;
   cursor: not-allowed;
 }
+.admin-login-card button[type="submit"] {
+  min-height: 44px;
+}
+.admin-login-card input:not([type="checkbox"]) {
+  min-height: 44px;
+  font-size: 16px; /* 16px stops iOS zooming into the field */
+}
+.admin-password {
+  display: flex;
+  gap: 8px;
+}
+.admin-password input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.admin-login-card .admin-password button {
+  flex: none;
+  min-width: 64px;
+  background: #1e293b;
+  color: var(--text-soft);
+  border: 1px solid var(--line-strong);
+  font-weight: 600;
+}
+.admin-login-card .admin-remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 400;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.admin-remember input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+@media (max-width: 639px) {
+  .admin-login {
+    padding-top: 24px;
+  }
+}
 .admin-session {
   display: inline-flex;
   align-items: center;
@@ -830,6 +874,18 @@ button.downloader-row small {
 .admin-tabs button.is-current {
   background: #22d3ee;
   color: #020617;
+}
+@media (max-width: 639px) {
+  .admin-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .admin-tabs button {
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px;
+  }
 }
 .admin-count {
   min-width: 20px;

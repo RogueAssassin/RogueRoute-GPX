@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Region = {
   key: string;
@@ -111,14 +111,20 @@ export default function RegionPanel({
     : "checking";
 
   return (
-    <div style={subPanelStyle}>
+    <div className="rb-sub">
       <strong>Map region</strong>
-      <p style={{ margin: "8px 0", color: "#cbd5e1" }}>
-        On Auto, RogueRoute GPX picks the prepared region that contains your waypoints and loads it
-        if needed. Choose a region to force it.
+      <p style={{ margin: "6px 0 10px", color: "var(--text-soft)", fontSize: 14 }}>
+        On Auto, the prepared region that contains your waypoints is used and loaded if needed. Pick a
+        region to force it.
       </p>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-        <select value={choice} onChange={(event) => onChoiceChange(event.target.value)} style={{ ...inputStyle, minWidth: 230 }}>
+      <div className="rb-row">
+        <select
+          value={choice}
+          onChange={(event) => onChoiceChange(event.target.value)}
+          className="rb-input"
+          style={{ flex: "1 1 220px", width: "auto" }}
+          aria-label="Map region"
+        >
           <option value="auto">Auto (from waypoints)</option>
           {prepared.map((region) => (
             <option key={region.key} value={region.key}>
@@ -127,71 +133,44 @@ export default function RegionPanel({
           ))}
         </select>
         {choice !== "auto" && choice !== activeRegion && (
-          <button onClick={() => void switchNow(choice)} disabled={busy || changing} style={secondaryButton}>
+          <button type="button" onClick={() => void switchNow(choice)} disabled={busy || changing} className="rb-btn">
             {busy ? "Loading…" : "Load now"}
           </button>
         )}
-        <button onClick={() => void refresh()} style={secondaryButton}>
+        <button type="button" onClick={() => void refresh()} className="rb-btn">
           Refresh
         </button>
       </div>
-      <div style={{ marginTop: 8, color: "#cbd5e1" }}>
-        Serving: <span style={{ color: "#22d3ee" }}>{label(activeRegion)}</span>
-        {" · OSRM: "}
-        <span style={{ color: STATE_COLOURS[osrm?.state ?? ""] ?? "#cbd5e1" }}>{stateLabel}</span>
+      <dl className="rb-facts">
+        <dt>Serving</dt>
+        <dd className="rb-on">{label(activeRegion)}</dd>
+        <dt>OSRM</dt>
+        <dd style={{ color: STATE_COLOURS[osrm?.state ?? ""] ?? undefined }}>{stateLabel}</dd>
         {lastUsed && (
           <>
-            <br />
-            Last route: <span style={{ color: "#22d3ee" }}>{lastUsed.label}</span>
-            {lastUsed.switched ? " (region loaded for this route)" : ""}
+            <dt>Last route</dt>
+            <dd>
+              <span className="rb-on">{lastUsed.label}</span>
+              {lastUsed.switched ? " (loaded for this route)" : ""}
+            </dd>
           </>
         )}
-      </div>
-      {osrm?.error && <div style={{ ...noticeStyle, marginTop: 10 }}>{osrm.error}</div>}
-      {notice && <div style={{ ...noticeStyle, marginTop: 10 }}>{notice}</div>}
+      </dl>
+      {osrm?.error && <div className="rb-notice" style={{ marginTop: 10 }}>{osrm.error}</div>}
+      {notice && <div className="rb-notice" style={{ marginTop: 10 }}>{notice}</div>}
 
-      <div style={{ marginTop: 10, color: "#cbd5e1" }}>
+      <p style={{ margin: "10px 0 0", color: "var(--text-soft)", fontSize: 14 }}>
         {maps?.current
           ? `Map work in the background: ${label(maps.current)}${maps.step ? ` (${maps.step})` : ""}${maps.pending ? `, ${maps.pending} more waiting` : ""}. `
           : null}
-        <a href="/maps" style={{ color: "#93c5fd" }}>
-          Map status →
+        <a href="/maps" className="rb-link">
+          Map status
         </a>
         {" · "}
-        <a href="/maps/download" style={{ color: "#93c5fd" }}>
-          Missing your area? Request a map →
+        <a href="/maps/download" className="rb-link">
+          Missing your area? Request a map
         </a>
-      </div>
+      </p>
     </div>
   );
 }
-
-const subPanelStyle: CSSProperties = {
-  background: "rgba(2,6,23,0.72)",
-  border: "1px solid rgba(56,189,248,0.16)",
-  borderRadius: 18,
-  padding: 14,
-};
-const inputStyle: CSSProperties = {
-  padding: 10,
-  borderRadius: 12,
-  border: "1px solid rgba(148,163,184,0.2)",
-  background: "#020617",
-  color: "#f8fafc",
-};
-const secondaryButton: CSSProperties = {
-  border: 0,
-  padding: "12px 18px",
-  borderRadius: 14,
-  cursor: "pointer",
-  background: "rgba(71,85,105,0.9)",
-  color: "#fff",
-  fontWeight: 600,
-};
-const noticeStyle: CSSProperties = {
-  background: "rgba(8,47,73,0.7)",
-  border: "1px solid rgba(34,211,238,0.18)",
-  padding: 12,
-  borderRadius: 14,
-  color: "#cffafe",
-};

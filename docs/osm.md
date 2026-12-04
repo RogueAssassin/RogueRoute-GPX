@@ -219,7 +219,11 @@ and log in with that password. Its tabs:
   load now, delete files, remove from the list; check for updates.
 - **Add regions**: the region browser with the admin actions.
 
-The login lasts 12 hours, and a container restart or a new password logs everyone out. Five
+With **Keep me signed in on this device** ticked (the default) a login lasts 30 days on that
+browser; unticked, it ends when the browser closes (at most 12 hours). Restarts and updates keep
+you logged in: the signing key is kept in `OSRM_DATA_DIR/.rogueroute-gpx/session.key`. A new
+password logs everyone out, and so does deleting `session.key` and restarting. Password managers
+can save the login (user name `admin`). Five
 wrong passwords in a minute from one address block further tries for the rest of that minute.
 Use a long password, and put the site behind HTTPS (a reverse proxy) if it is reachable from the
 internet. Without `ADMIN_PASSWORD`, `/admin` is off and visitors only see progress, request

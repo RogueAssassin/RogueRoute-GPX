@@ -4,6 +4,9 @@
 // graph, and runs the background map queue (download and prepare). No container engine
 // access is needed.
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { loadCatalog } from "./catalog.mjs";
 import { startControlServer } from "./control.mjs";
 import { GeofabrikIndex } from "./geofabrik.mjs";
@@ -76,6 +79,33 @@ let web = null;
 let shuttingDown = false;
 let webRestarts = 0;
 
+/**
+ * Signing key for /admin login sessions, kept in /data/.rogueroute-gpx/session.key so a restart
+ * or an update does not log everyone out. Falls back to a key per web start when /data is not
+ * writable.
+ */
+async function sessionSecret() {
+  const dir = join(config.dataDir, ".rogueroute-gpx");
+  const file = join(dir, "session.key");
+  try {
+    const saved = (await readFile(file, "utf8")).trim();
+    if (/^[0-9a-f]{64}$/.test(saved)) return saved;
+  } catch {
+    // not created yet
+  }
+  try {
+    const secret = randomBytes(32).toString("hex");
+    await mkdir(dir, { recursive: true });
+    await writeFile(file, `${secret}\n`, { mode: 0o600 });
+    await chmod(file, 0o600);
+    return secret;
+  } catch (error) {
+    log(`[WARN] Could not save the login session key (${error.message}); restarts will log admins out.`);
+    return "";
+  }
+}
+const webSessionSecret = await sessionSecret();
+
 function startWeb() {
   web = spawn(process.execPath, [config.webEntry], {
     stdio: "inherit",
@@ -86,6 +116,7 @@ function startWeb() {
       PORT: String(config.webPort),
       OSRM_URL: `http://127.0.0.1:${config.osrmPort}`,
       ROGUEROUTE_CONTROL_SOCKET: config.socketPath,
+      ROGUEROUTE_SESSION_SECRET: webSessionSecret,
     },
   });
   const started = Date.now();
