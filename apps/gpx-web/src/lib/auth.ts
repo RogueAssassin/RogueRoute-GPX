@@ -2,17 +2,26 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 
 /**
  * Admin login for /admin: one fixed password (ADMIN_PASSWORD in .env) and a signed session
- * cookie. The signing key is random per container start, so a restart logs everyone out, and
- * the password is part of the signature, so changing it does too.
+ * cookie. The supervisor keeps the signing key in /data/.rogueroute-gpx/session.key and passes
+ * it in ROGUEROUTE_SESSION_SECRET, so restarts and updates keep people logged in. The password
+ * is part of the signature, so changing it logs everyone out; so does deleting session.key.
  */
 export const SESSION_COOKIE = "rrg_admin";
+/** "Keep me signed in": a persistent cookie. */
+const REMEMBER_SECONDS = 30 * 24 * 3600;
+/** Otherwise the cookie ends with the browser session, and the token after this long. */
 const SESSION_SECONDS = 12 * 3600;
 const FAILURES_PER_MINUTE = 5;
 const GLOBAL_FAILURES_PER_MINUTE = 30;
 
+function signingKey() {
+  const configured = process.env.ROGUEROUTE_SESSION_SECRET?.trim() ?? "";
+  return /^[0-9a-f]{64}$/i.test(configured) ? Buffer.from(configured, "hex") : randomBytes(32);
+}
+
 type AuthStore = { secret: Buffer; failures: Map<string, { count: number; resetAt: number }> };
 const globalStore = globalThis as typeof globalThis & { __rogueRouteAuth?: AuthStore };
-const store: AuthStore = (globalStore.__rogueRouteAuth ??= { secret: randomBytes(32), failures: new Map() });
+const store: AuthStore = (globalStore.__rogueRouteAuth ??= { secret: signingKey(), failures: new Map() });
 
 /** The configured password; ADMIN_TOKEN from v13.4 and earlier still works until it is renamed. */
 export function adminPassword() {
@@ -37,8 +46,9 @@ export function checkPassword(supplied: string) {
   return Boolean(expected) && safeEqual(digest(supplied), digest(expected));
 }
 
-export function createSession() {
-  const payload = `v1.${Date.now() + SESSION_SECONDS * 1000}.${randomBytes(12).toString("base64url")}`;
+export function createSession(remember = false) {
+  const seconds = remember ? REMEMBER_SECONDS : SESSION_SECONDS;
+  const payload = `v1.${Date.now() + seconds * 1000}.${randomBytes(12).toString("base64url")}`;
   return `${payload}.${sign(payload)}`;
 }
 
@@ -60,8 +70,15 @@ function readCookie(header: string | null, name: string) {
   return null;
 }
 
-/** A browser request from another site carries a different Origin; refuse those for changes. */
+/**
+ * A browser request from another site is refused for changes. Browsers say where a request
+ * came from in Sec-Fetch-Site, which a reverse proxy does not disturb (it may rewrite Host, so
+ * comparing Origin with Host would refuse this site's own pages). Older browsers fall back to
+ * the Origin check.
+ */
 export function sameOrigin(request: Request) {
+  const site = request.headers.get("sec-fetch-site");
+  if (site) return site === "same-origin" || site === "none";
   const origin = request.headers.get("origin");
   if (!origin) return true; // not sent by browsers for same-origin GETs, nor by curl
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
@@ -87,12 +104,16 @@ export async function isAdminSession() {
 const secure = (request: Request) =>
   new URL(request.url).protocol === "https:" || request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() === "https";
 
-export function sessionCookie(request: Request, token: string) {
-  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_SECONDS}${secure(request) ? "; Secure" : ""}`;
+/**
+ * SameSite=Lax so opening /admin from a bookmark, a dashboard link or a home-screen shortcut
+ * still sends the cookie; changes are protected by sameOrigin().
+ */
+export function sessionCookie(request: Request, token: string, remember = false) {
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${remember ? `; Max-Age=${REMEMBER_SECONDS}` : ""}${secure(request) ? "; Secure" : ""}`;
 }
 
 export function clearedSessionCookie(request: Request) {
-  return `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure(request) ? "; Secure" : ""}`;
+  return `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure(request) ? "; Secure" : ""}`;
 }
 
 /** The visitor's address as seen by the website (the first X-Forwarded-For hop behind a proxy). */

@@ -131,15 +131,7 @@ export default function RouteMap({
     : [-37.8136, 144.9631];
 
   return (
-    <div
-      className="rogueroute-map"
-      style={{
-        position: "relative",
-        height: 360,
-        overflow: "hidden",
-        borderRadius: 14,
-      }}
-    >
+    <div className="rogueroute-map rb-map">
       <MapContainer
         center={center}
         zoom={initialView?.zoom ?? 13}
@@ -219,24 +211,7 @@ export default function RouteMap({
         )}
       </MapContainer>
 
-      <div
-        style={{
-          position: "absolute",
-          zIndex: 1000,
-          left: 12,
-          bottom: 24,
-          display: "flex",
-          gap: 10,
-          flexWrap: "wrap",
-          padding: "7px 10px",
-          borderRadius: 10,
-          background: "rgba(2,6,23,0.88)",
-          border: "1px solid rgba(148,163,184,0.24)",
-          color: "#e2e8f0",
-          fontSize: 12,
-          pointerEvents: "none",
-        }}
-      >
+      <div className="rb-map-legend">
         <span style={{ color: "#22d3ee" }}>━ Routed path</span>
         <span style={{ color: "#a855f7" }}>● Waypoint</span>
         <span style={{ color: "#f59e0b" }}>┄ Auto-snap</span>

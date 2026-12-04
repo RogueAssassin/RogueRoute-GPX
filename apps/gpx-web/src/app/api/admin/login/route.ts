@@ -19,5 +19,9 @@ export async function POST(request: Request) {
     recordLoginFailure(key);
     return Response.json({ error: "Wrong password." }, { status: 401 });
   }
-  return Response.json({ ok: true }, { headers: { "set-cookie": sessionCookie(request, createSession()), "cache-control": "no-store" } });
+  const remember = body.remember !== false;
+  return Response.json(
+    { ok: true },
+    { headers: { "set-cookie": sessionCookie(request, createSession(remember), remember), "cache-control": "no-store" } },
+  );
 }

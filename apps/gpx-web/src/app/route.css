@@ -1,0 +1,423 @@
+/* Route builder (/). Phone first; tablet and desktop add columns. */
+.rb {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+  display: grid;
+  gap: 16px;
+}
+
+/* Header: what the tool is, then which build and router are answering. */
+.rb-head {
+  display: grid;
+  gap: 6px;
+  padding: 8px 0 4px;
+}
+.rb-head h1 {
+  margin: 0;
+  font-size: clamp(26px, 6vw, 36px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.rb-head p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--text-soft);
+}
+.rb-build {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Panels */
+.rb-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  padding: 16px;
+  min-width: 0;
+}
+.rb-panel h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.rb-sub {
+  background: var(--surface-sunk);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 12px;
+  min-width: 0;
+}
+.rb-sub strong {
+  font-size: 14px;
+}
+.rb-stack {
+  display: grid;
+  gap: 12px;
+}
+
+/* Form */
+.rb-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.rb-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+.rb-input,
+.rb-textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface-sunk);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS zooming into the field */
+}
+.rb-textarea {
+  min-height: 220px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.rb-input:focus-visible,
+.rb-textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+.rb-file {
+  font-size: 14px;
+  color: var(--text-soft);
+  max-width: 100%;
+}
+
+/* Routing options: switches with the state spelled out */
+.rb-toggles {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.rb-toggle {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  align-items: center;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-sunk);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.rb-toggle[aria-pressed="true"] {
+  border-color: rgba(34, 211, 238, 0.5);
+  background: rgba(8, 47, 73, 0.55);
+}
+.rb-toggle small {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.rb-toggle-state {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.rb-toggle[aria-pressed="true"] .rb-toggle-state {
+  color: var(--accent);
+}
+.rb-toggle:hover {
+  border-color: var(--line-strong);
+}
+.rb-toggle:focus-visible,
+.rb-btn:focus-visible,
+.rb-mini:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Buttons */
+.rb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.rb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: #1e293b;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.rb-btn:hover {
+  background: #273449;
+}
+.rb-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.rb-btn.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.rb-btn.is-primary:hover {
+  background: #67e8f9;
+}
+.rb-mini {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rb-mini:hover {
+  color: var(--text);
+}
+.rb-link {
+  color: #93c5fd;
+}
+
+/* Messages */
+.rb-notice,
+.rb-error {
+  padding: 12px;
+  border-radius: var(--radius-m);
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  background: rgba(8, 47, 73, 0.6);
+  color: #cffafe;
+  overflow-wrap: anywhere;
+}
+.rb-error {
+  border-color: rgba(248, 113, 113, 0.3);
+  background: rgba(69, 10, 10, 0.6);
+  color: #fecaca;
+}
+
+/* Results */
+.rb-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.rb-stat {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface-sunk);
+  min-width: 0;
+}
+.rb-stat span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.rb-stat b {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.rb-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+.rb-facts dt {
+  color: var(--text-muted);
+}
+.rb-facts dd {
+  margin: 0;
+  min-width: 0;
+}
+.rb-on {
+  color: var(--accent);
+}
+.rb-warn {
+  color: var(--warn);
+}
+.rb-warnings {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+/* Map */
+.rb-map {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--line);
+}
+.rb-map-legend {
+  position: absolute;
+  z-index: 1000;
+  left: 8px;
+  bottom: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  max-width: calc(100% - 16px);
+  padding: 6px 8px;
+  border-radius: var(--radius-s);
+  background: rgba(2, 6, 23, 0.88);
+  border: 1px solid var(--line-strong);
+  color: #e2e8f0;
+  font-size: 12px;
+  pointer-events: none;
+}
+.rb-map-loading {
+  height: 300px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}
+
+/* Waypoint table: a table on wide screens, stacked rows on phones */
+.rb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.rb-table th {
+  text-align: left;
+  padding: 8px 10px;
+  color: #93c5fd;
+  border-bottom: 1px solid var(--line-strong);
+}
+.rb-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+/* Phone only */
+@media (max-width: 639px) {
+  .rb-table thead {
+    display: none;
+  }
+  .rb-table tr {
+    display: grid;
+    grid-template-columns: 2.5em 1fr;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .rb-table td {
+    border: 0;
+    padding: 2px 6px;
+  }
+  .rb-table td:first-child {
+    grid-row: span 3;
+    color: var(--text-muted);
+  }
+  .rb-table td[data-label]::before {
+    content: attr(data-label) " ";
+    color: var(--text-muted);
+  }
+  .rb-actions .rb-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Tablet and up */
+@media (min-width: 640px) {
+  .rb {
+    padding: 20px 24px 56px;
+    gap: 20px;
+  }
+  .rb-panel {
+    padding: 20px;
+  }
+  .rb-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rb-fields > :first-child {
+    grid-column: 1 / -1;
+  }
+  .rb-toggles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rb-toggle {
+    align-content: start;
+  }
+  .rb-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rb-map,
+  .rb-map-loading {
+    height: 380px;
+  }
+}
+
+/* Desktop: form on the left, results and map on the right */
+@media (min-width: 1024px) {
+  .rb-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .rb-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rb-map,
+  .rb-map-loading {
+    height: 420px;
+  }
+}
+@media (min-width: 1280px) {
+  .rb-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  .rb-main {
+    display: grid;
+    gap: 16px;
+  }
+}

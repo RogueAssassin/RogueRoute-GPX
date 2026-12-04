@@ -1,24 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import RegionPanel from "../components/region-panel";
+import "./route.css";
 
 const RouteMap = dynamic(() => import("../components/route-map"), {
   ssr: false,
-  loading: () => (
-    <div
-      style={{
-        height: 360,
-        display: "grid",
-        placeItems: "center",
-        color: "#94a3b8",
-      }}
-    >
-      Loading map…
-    </div>
-  ),
+  loading: () => <div className="rb-map-loading">Loading map…</div>,
 });
 
 type Point = [number, number];
@@ -370,249 +360,44 @@ export default function HomePage() {
   const gpxDownloadName = `${sanitizeFilename(routeName || "route")}.gpx`;
 
   return (
-    <main style={{ maxWidth: 1380, margin: "0 auto", padding: 24 }}>
-      <section
-        style={{
-          position: "relative",
-          overflow: "hidden",
-          border: "1px solid rgba(148,163,184,0.18)",
-          borderRadius: 28,
-          padding: 28,
-          marginBottom: 24,
-          background:
-            "linear-gradient(135deg, rgba(15,23,42,0.95), rgba(17,24,39,0.88)), radial-gradient(circle at top left, rgba(34,211,238,0.25), transparent 35%)",
-          boxShadow: "0 28px 80px rgba(2,6,23,0.55)",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage:
-              "linear-gradient(rgba(56,189,248,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,0.08) 1px, transparent 1px)",
-            backgroundSize: "42px 42px",
-            maskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,0.2))",
-          }}
-        />
-        <div
-          style={{
-            position: "relative",
-            display: "grid",
-            gridTemplateColumns: "1.15fr 0.85fr",
-            gap: 24,
-            alignItems: "center",
-          }}
-        >
-          <div>
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 10,
-                padding: "8px 12px",
-                borderRadius: 999,
-                background: "rgba(15,23,42,0.8)",
-                border: "1px solid rgba(56,189,248,0.24)",
-                color: "#93c5fd",
-                marginBottom: 14,
-              }}
-            >
-              <span
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 999,
-                  background: "#22d3ee",
-                  boxShadow: "0 0 18px #22d3ee",
-                }}
-              />
-              RogueRoute GPX · Cyber Neon Wolf OSRM Edition
-            </div>
-            <h1 style={{ margin: 0, fontSize: 48, lineHeight: 1.05 }}>
-              RogueRoute GPX
-            </h1>
-            <p style={{ fontSize: 19, color: "#cbd5e1", maxWidth: 700 }}>
-              Built by RogueAssassin with the V8 Neon Wolf look, now upgraded
-              for OSRM-first GPX generation, road/path-following geometry, IITC
-              exports, strict land routing, and visible fallback warnings.
-            </p>
-            <div
-              style={{
-                display: "flex",
-                gap: 10,
-                flexWrap: "wrap",
-                marginTop: 16,
-                alignItems: "center",
-                color: "#94a3b8",
-                fontSize: 13,
-              }}
-            >
-              <span>
-                Build: {buildInfo ? `${buildInfo.version} · ${buildInfo.buildTime}` : "checking..."}
-              </span>
-              <span>
-                Router: {buildInfo ? `${buildInfo.routerMode}/${buildInfo.osrmProfile}` : "unknown"}
-              </span>
-              <button type="button" onClick={resetLocalBrowserState} style={miniButtonStyle}>
-                Reset browser cache
-              </button>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                gap: 12,
-                flexWrap: "wrap",
-                marginTop: 18,
-              }}
-            >
-              {[
-                "Cyber Neon Wolf UI",
-                "OSRM road/path routing",
-                "Snap-to-network guards",
-                "IITC Alt-click legend",
-                "Auto region switching",
-              ].map((item) => (
-                <span
-                  key={item}
-                  style={{
-                    padding: "8px 12px",
-                    borderRadius: 999,
-                    background: "rgba(30,41,59,0.78)",
-                    border: "1px solid rgba(168,85,247,0.28)",
-                    color: "#e2e8f0",
-                  }}
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div
-            style={{
-              borderRadius: 24,
-              border: "1px solid rgba(56,189,248,0.24)",
-              background: "rgba(2,6,23,0.72)",
-              padding: 20,
-            }}
-          >
-            <svg
-              viewBox="0 0 480 280"
-              width="100%"
-              height="260"
-              aria-label="Cyber wolf route graphic"
-            >
-              <defs>
-                <linearGradient id="routeGlow" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#22d3ee" />
-                  <stop offset="100%" stopColor="#a855f7" />
-                </linearGradient>
-                <filter id="softGlow">
-                  <feGaussianBlur stdDeviation="4" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-              <path
-                d="M118 208 L170 102 L218 136 L258 76 L318 98 L356 60 L394 104 L350 164 L360 214 L310 190 L258 226 L206 210 L150 226 Z"
-                fill="rgba(15,23,42,0.92)"
-                stroke="rgba(148,163,184,0.35)"
-                strokeWidth="3"
-              />
-              <path
-                d="M178 116 L224 82 L248 126 L286 92 L332 106 L350 146 L326 176 L280 172 L236 204 L200 182 Z"
-                fill="none"
-                stroke="url(#routeGlow)"
-                strokeWidth="5"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                filter="url(#softGlow)"
-              />
-              {[
-                [178, 116],
-                [224, 82],
-                [248, 126],
-                [286, 92],
-                [332, 106],
-                [350, 146],
-                [326, 176],
-                [280, 172],
-                [236, 204],
-                [200, 182],
-              ].map(([cx, cy], i) => (
-                <g key={i}>
-                  <circle cx={cx} cy={cy} r="10" fill="rgba(34,211,238,0.14)" />
-                  <circle cx={cx} cy={cy} r="4" fill="#22d3ee" />
-                </g>
-              ))}
-              <path
-                d="M152 98 L208 48 L274 54 L334 24 L388 50 L420 94 L390 90 L356 70 L340 118 L302 100 L256 148 L198 144 Z"
-                fill="rgba(2,6,23,0.92)"
-                stroke="url(#routeGlow)"
-                strokeWidth="3"
-              />
-              <circle
-                cx="334"
-                cy="94"
-                r="6"
-                fill="#a855f7"
-                filter="url(#softGlow)"
-              />
-            </svg>
-          </div>
+    <main className="rb">
+      <header className="rb-head">
+        <h1>RogueRoute GPX</h1>
+        <p>
+          Paste or upload waypoints, and get back a GPX track that follows real roads and paths,
+          routed on this server&apos;s OSRM maps.
+        </p>
+        <div className="rb-build">
+          <span>Build {buildInfo ? `${buildInfo.version} · ${buildInfo.buildTime}` : "checking…"}</span>
+          <span>Router {buildInfo ? `${buildInfo.routerMode}/${buildInfo.osrmProfile}` : "unknown"}</span>
+          <button type="button" onClick={resetLocalBrowserState} className="rb-mini">
+            Reset browser cache
+          </button>
         </div>
-      </section>
+      </header>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1.05fr 0.95fr",
-          gap: 24,
-          alignItems: "start",
-        }}
-      >
-        <section style={panelStyle}>
-          <h2 style={sectionTitle}>Generator</h2>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-              gap: 12,
-              marginBottom: 12,
-            }}
-          >
-            <label style={fieldStyle}>
+      <div className="rb-main">
+        <section className="rb-panel" aria-labelledby="rb-route">
+          <h2 id="rb-route">Route</h2>
+          <div className="rb-fields">
+            <label className="rb-field">
               <span>Route name</span>
-              <input
-                value={routeName}
-                onChange={(event) => setRouteName(event.target.value)}
-                style={inputStyle}
-              />
+              <input value={routeName} onChange={(event) => setRouteName(event.target.value)} className="rb-input" />
             </label>
-            <label style={fieldStyle}>
+            <label className="rb-field">
               <span>Route mode</span>
-              <select
-                value={routeMode}
-                onChange={(event) => setRouteMode(event.target.value)}
-                style={inputStyle}
-              >
+              <select value={routeMode} onChange={(event) => setRouteMode(event.target.value)} className="rb-input">
                 <option value="preserve-order">Preserve order</option>
                 <option value="optimize-middle">Optimize middle</option>
                 <option value="loop">Loop</option>
               </select>
             </label>
-            <label style={fieldStyle}>
+            <label className="rb-field">
               <span>GPX detail</span>
               <select
                 value={geometryDetail}
-                onChange={(event) =>
-                  setGeometryDetail(
-                    event.target.value as "auto" | "compact" | "full",
-                  )
-                }
-                style={inputStyle}
+                onChange={(event) => setGeometryDetail(event.target.value as "auto" | "compact" | "full")}
+                className="rb-input"
               >
                 <option value="auto">Automatic (recommended)</option>
                 <option value="compact">Compact (smallest file)</option>
@@ -621,14 +406,7 @@ export default function HomePage() {
             </label>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, minmax(0,1fr))",
-              gap: 12,
-              marginBottom: 16,
-            }}
-          >
+          <div className="rb-toggles">
             <ToggleCard
               title="Strict land"
               hint="No silent fallback when a road/path route is missing."
@@ -649,133 +427,89 @@ export default function HomePage() {
             />
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              gap: 12,
-              marginBottom: 12,
-              flexWrap: "wrap",
-            }}
-          >
-            <label style={fieldStyle}>
+          <div className="rb-stack">
+            <label className="rb-field">
               <span>Upload coords / JSON / CSV / payload</span>
               <input
                 type="file"
                 accept=".txt,.csv,.json"
+                className="rb-file"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (file) void onFileSelected(file);
                 }}
               />
             </label>
-            <a
-              href="/downloads/iitc/rogueroute-gpx.user.js"
-              style={{ ...buttonLink, background: "rgba(88,28,135,0.42)" }}
-            >
-              Install in Tampermonkey
-            </a>
-            <a
-              href="/downloads/iitc/rogueroute-gpx.user.js"
-              style={buttonLink}
-              download="rogueroute-gpx.user.js"
-            >
-              Download IITC Plugin
-            </a>
-          </div>
 
-          <textarea
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            rows={18}
-            style={textareaStyle}
-          />
+            <label className="rb-field">
+              <span>Waypoints</span>
+              <textarea value={input} onChange={(event) => setInput(event.target.value)} rows={12} className="rb-textarea" spellCheck={false} />
+            </label>
 
-          <div
-            style={{
-              display: "flex",
-              gap: 12,
-              flexWrap: "wrap",
-              marginTop: 12,
-            }}
-          >
-            <button onClick={generate} disabled={loading} style={primaryButton}>
-              {loading ? "Generating route..." : "Generate RogueRoute GPX"}
-            </button>
-
-            {result?.gpx && (
-              <button onClick={downloadGpx} style={secondaryButton}>
-                Download {gpxDownloadName}
+            <div className="rb-row rb-actions">
+              <button type="button" onClick={generate} disabled={loading} className="rb-btn is-primary">
+                {loading ? "Generating route…" : "Generate GPX"}
               </button>
-            )}
-
-            {result && (
-              <button onClick={downloadDebugJson} style={secondaryButton}>
-                Download Debug JSON
-              </button>
-            )}
-          </div>
-
-          {(importNotice || error) && (
-            <div style={{ marginTop: 16, display: "grid", gap: 10 }}>
-              {importNotice && <div style={noticeStyle}>{importNotice}</div>}
-              {error && <div style={errorStyle}>Error: {error}</div>}
-              {mapRequest && (
-                <div style={{ ...noticeStyle, marginTop: 10 }}>
-                  {mapRequest.queue
-                    ? `The ${mapRequest.name} map is in the map queue and will be ready soon.`
-                    : mapRequest.state && mapRequest.state !== "missing"
-                      ? `The ${mapRequest.name} map is on this server's list but not ready yet.`
-                      : `This server has no map for this area yet. The ${mapRequest.name} map covers it.`}
-                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
-                    {!mapRequest.queue && (
-                      <button type="button" onClick={() => void requestMap(mapRequest)} style={secondaryButton}>
-                        Request the {mapRequest.name} map
-                      </button>
-                    )}
-                    <a href={`/maps/download?id=${encodeURIComponent(mapRequest.id)}`} style={{ color: "#93c5fd", alignSelf: "center" }}>
-                      See it on the map →
-                    </a>
-                  </div>
-                  {requestNotice && <div style={{ marginTop: 8 }}>{requestNotice}</div>}
-                </div>
+              {result?.gpx && (
+                <button type="button" onClick={downloadGpx} className="rb-btn">
+                  Download {gpxDownloadName}
+                </button>
+              )}
+              {result && (
+                <button type="button" onClick={downloadDebugJson} className="rb-btn">
+                  Download debug JSON
+                </button>
               )}
             </div>
-          )}
+
+            {(importNotice || error) && (
+              <div className="rb-stack" role="status">
+                {importNotice && <div className="rb-notice">{importNotice}</div>}
+                {error && <div className="rb-error">Error: {error}</div>}
+                {mapRequest && (
+                  <div className="rb-notice">
+                    {mapRequest.queue
+                      ? `The ${mapRequest.name} map is in the map queue and will be ready soon.`
+                      : mapRequest.state && mapRequest.state !== "missing"
+                        ? `The ${mapRequest.name} map is on this server's list but not ready yet.`
+                        : `This server has no map for this area yet. The ${mapRequest.name} map covers it.`}
+                    <div className="rb-row" style={{ marginTop: 10 }}>
+                      {!mapRequest.queue && (
+                        <button type="button" onClick={() => void requestMap(mapRequest)} className="rb-btn">
+                          Request the {mapRequest.name} map
+                        </button>
+                      )}
+                      <a href={`/maps/download?id=${encodeURIComponent(mapRequest.id)}`} className="rb-link">
+                        See it on the map →
+                      </a>
+                    </div>
+                    {requestNotice && <div style={{ marginTop: 8 }}>{requestNotice}</div>}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="rb-row">
+              <a href="/downloads/iitc/rogueroute-gpx.user.js" className="rb-btn">
+                Install IITC plugin (Tampermonkey)
+              </a>
+              <a href="/downloads/iitc/rogueroute-gpx.user.js" className="rb-btn" download="rogueroute-gpx.user.js">
+                Download IITC plugin
+              </a>
+            </div>
+          </div>
         </section>
 
-        <section style={panelStyle}>
-          <h2 style={sectionTitle}>Operations Deck</h2>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0,1fr))",
-              gap: 12,
-              marginBottom: 14,
-            }}
-          >
-            <StatCard
-              label="Router"
-              value={result?.stats.routerMode ?? "Awaiting run"}
-            />
-            <StatCard
-              label="Distance"
-              value={result ? `${result.stats.totalDistanceKm} km` : "—"}
-            />
-            <StatCard
-              label="Duration"
-              value={result ? `${result.stats.totalDurationMinutes} min` : "—"}
-            />
-            <StatCard
-              label="Override legs"
-              value={result ? String(result.stats.manualOverrideLegs) : "0"}
-            />
+        <section className="rb-panel" aria-labelledby="rb-result">
+          <h2 id="rb-result">Result</h2>
+          <div className="rb-stats">
+            <StatCard label="Router" value={result?.stats.routerMode ?? "Not run yet"} />
+            <StatCard label="Distance" value={result ? `${result.stats.totalDistanceKm} km` : "—"} />
+            <StatCard label="Duration" value={result ? `${result.stats.totalDurationMinutes} min` : "—"} />
+            <StatCard label="Override legs" value={result ? String(result.stats.manualOverrideLegs) : "0"} />
             <StatCard
               label="GPX track points"
-              value={
-                result
-                  ? `${result.stats.trackPointCount} / ${result.stats.sourceTrackPointCount}`
-                  : "—"
-              }
+              value={result ? `${result.stats.trackPointCount} / ${result.stats.sourceTrackPointCount}` : "—"}
             />
             <StatCard
               label="Geometry cleanup"
@@ -787,81 +521,40 @@ export default function HomePage() {
             />
           </div>
 
-          <div
-            style={{
-              background: "rgba(2,6,23,0.72)",
-              border: "1px solid rgba(56,189,248,0.15)",
-              borderRadius: 18,
-              padding: 10,
-            }}
-          >
-            <RouteMap
-              legs={previewLegs}
-              waypoints={previewWaypoints.length ? previewWaypoints : failureWaypoints}
-              failure={routingFailure}
-              initialView={result?.mapState}
-            />
-          </div>
+          <RouteMap
+            legs={previewLegs}
+            waypoints={previewWaypoints.length ? previewWaypoints : failureWaypoints}
+            failure={routingFailure}
+            initialView={result?.mapState}
+          />
 
-          <div style={{ display: "grid", gap: 12, marginTop: 14 }}>
-            <div style={subPanelStyle}>
+          <div className="rb-stack" style={{ marginTop: 12 }}>
+            <div className="rb-sub">
               <strong>Status</strong>
-              <div style={{ marginTop: 8, color: "#cbd5e1" }}>
-                Routing mode:{" "}
-                <span style={{ color: "#22d3ee" }}>
-                  {result?.stats.routerMode ?? "Not generated"}
-                </span>
-                <br />
-                Strict road/path routing:{" "}
-                <span
-                  style={{ color: strictLandRouting ? "#22d3ee" : "#cbd5e1" }}
-                >
-                  {strictLandRouting ? "On" : "Off"}
-                </span>
-                <br />
-                Ferries/transport links:{" "}
-                <span style={{ color: allowFerries ? "#22d3ee" : "#cbd5e1" }}>
-                  {allowFerries ? "Allowed" : "Blocked"}
-                </span>
-                <br />
-                Manual override:{" "}
-                <span
-                  style={{ color: allowManualOverride ? "#f97316" : "#cbd5e1" }}
-                >
-                  {allowManualOverride ? "Allowed with warning" : "Blocked"}
-                </span>
-                <br />
-                Auto-snap recovery:{" "}
-                <span style={{ color: "#22d3ee" }}>
-                  Adaptive, strict-land safe
-                </span>
-                <br />
-                Route cache:{" "}
-                <span style={{ color: result?.cache === "hit" ? "#22d3ee" : "#cbd5e1" }}>
-                  {result?.cache === "hit" ? "Hit" : result ? "Miss" : "Awaiting run"}
-                </span>
-              </div>
+              <dl className="rb-facts">
+                <dt>Routing mode</dt>
+                <dd className="rb-on">{result?.stats.routerMode ?? "Not generated"}</dd>
+                <dt>Strict road/path</dt>
+                <dd className={strictLandRouting ? "rb-on" : undefined}>{strictLandRouting ? "On" : "Off"}</dd>
+                <dt>Ferries</dt>
+                <dd className={allowFerries ? "rb-on" : undefined}>{allowFerries ? "Allowed" : "Blocked"}</dd>
+                <dt>Manual override</dt>
+                <dd className={allowManualOverride ? "rb-warn" : undefined}>{allowManualOverride ? "Allowed with warning" : "Blocked"}</dd>
+                <dt>Auto-snap</dt>
+                <dd className="rb-on">Adaptive, strict-land safe</dd>
+                <dt>Route cache</dt>
+                <dd className={result?.cache === "hit" ? "rb-on" : undefined}>
+                  {result?.cache === "hit" ? "Hit" : result ? "Miss" : "Not run yet"}
+                </dd>
+              </dl>
             </div>
 
-            <RegionPanel
-              choice={regionChoice}
-              onChoiceChange={setRegionChoice}
-              lastUsed={result?.region ?? null}
-            />
+            <RegionPanel choice={regionChoice} onChoiceChange={setRegionChoice} lastUsed={result?.region ?? null} />
 
-            <div style={subPanelStyle}>
+            <div className="rb-sub">
               <strong>Warnings</strong>
-              <ul
-                style={{
-                  margin: "10px 0 0 18px",
-                  padding: 0,
-                  color: "#cbd5e1",
-                }}
-              >
-                {(result?.stats.warnings?.length
-                  ? result.stats.warnings
-                  : ["No warnings."]
-                ).map((warning, index) => (
+              <ul className="rb-warnings">
+                {(result?.stats.warnings?.length ? result.stats.warnings : ["No warnings."]).map((warning, index) => (
                   <li key={index}>{warning}</li>
                 ))}
               </ul>
@@ -871,39 +564,29 @@ export default function HomePage() {
       </div>
 
       {result?.orderedWaypoints?.length ? (
-        <section style={{ ...panelStyle, marginTop: 24 }}>
-          <h2 style={sectionTitle}>Ordered Waypoints</h2>
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead>
-                <tr>
-                  {["#", "Name", "Latitude", "Longitude"].map((header) => (
-                    <th
-                      key={header}
-                      style={{
-                        textAlign: "left",
-                        padding: 10,
-                        borderBottom: "1px solid rgba(148,163,184,0.22)",
-                        color: "#93c5fd",
-                      }}
-                    >
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {result.orderedWaypoints.map((point, index) => (
-                  <tr key={point.id}>
-                    <td style={cellStyle}>{index + 1}</td>
-                    <td style={cellStyle}>{point.name || point.id}</td>
-                    <td style={cellStyle}>{point.lat}</td>
-                    <td style={cellStyle}>{point.lng}</td>
-                  </tr>
+        <section className="rb-panel" aria-labelledby="rb-waypoints">
+          <h2 id="rb-waypoints">Waypoints in route order</h2>
+          <table className="rb-table">
+            <thead>
+              <tr>
+                {["#", "Name", "Latitude", "Longitude"].map((header) => (
+                  <th key={header} scope="col">
+                    {header}
+                  </th>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </tr>
+            </thead>
+            <tbody>
+              {result.orderedWaypoints.map((point, index) => (
+                <tr key={point.id}>
+                  <td>{index + 1}</td>
+                  <td>{point.name || point.id}</td>
+                  <td data-label="Lat">{point.lat}</td>
+                  <td data-label="Lng">{point.lng}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       ) : null}
     </main>
@@ -922,143 +605,19 @@ function ToggleCard({
   onToggle: (value: boolean) => void;
 }) {
   return (
-    <button
-      onClick={() => onToggle(!enabled)}
-      style={{
-        textAlign: "left",
-        background: enabled
-          ? "linear-gradient(135deg, rgba(8,47,73,0.9), rgba(88,28,135,0.55))"
-          : "rgba(15,23,42,0.72)",
-        border: `1px solid ${enabled ? "rgba(34,211,238,0.4)" : "rgba(148,163,184,0.18)"}`,
-        color: "#f8fafc",
-        borderRadius: 18,
-        padding: 14,
-        cursor: "pointer",
-        boxShadow: enabled
-          ? "0 0 0 1px rgba(34,211,238,0.1), 0 12px 24px rgba(14,116,144,0.18)"
-          : "none",
-      }}
-    >
-      <div
-        style={{ display: "flex", justifyContent: "space-between", gap: 10 }}
-      >
-        <strong>{title}</strong>
-        <span style={{ color: enabled ? "#22d3ee" : "#94a3b8" }}>
-          {enabled ? "ON" : "OFF"}
-        </span>
-      </div>
-      <p style={{ marginBottom: 0, color: "#cbd5e1", fontSize: 13 }}>{hint}</p>
+    <button type="button" className="rb-toggle" aria-pressed={enabled} onClick={() => onToggle(!enabled)}>
+      <strong>{title}</strong>
+      <span className="rb-toggle-state">{enabled ? "ON" : "OFF"}</span>
+      <small>{hint}</small>
     </button>
   );
 }
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div style={subPanelStyle}>
-      <div style={{ color: "#93c5fd", fontSize: 13 }}>{label}</div>
-      <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6 }}>{value}</div>
+    <div className="rb-stat">
+      <span>{label}</span>
+      <b>{value}</b>
     </div>
   );
 }
-
-const panelStyle: CSSProperties = {
-  background: "linear-gradient(180deg, rgba(15,23,42,0.94), rgba(2,6,23,0.94))",
-  border: "1px solid rgba(148,163,184,0.16)",
-  borderRadius: 24,
-  padding: 20,
-  boxShadow: "0 18px 44px rgba(2,6,23,0.42)",
-};
-
-const subPanelStyle: CSSProperties = {
-  background: "rgba(2,6,23,0.72)",
-  border: "1px solid rgba(56,189,248,0.16)",
-  borderRadius: 18,
-  padding: 14,
-};
-
-const sectionTitle: CSSProperties = {
-  marginTop: 0,
-  marginBottom: 14,
-  fontSize: 28,
-};
-const fieldStyle: CSSProperties = {
-  display: "inline-flex",
-  flexDirection: "column",
-  gap: 6,
-};
-const inputStyle: CSSProperties = {
-  padding: 10,
-  borderRadius: 12,
-  border: "1px solid rgba(148,163,184,0.2)",
-  background: "#020617",
-  color: "#f8fafc",
-};
-const textareaStyle: CSSProperties = {
-  width: "100%",
-  background: "#020617",
-  color: "#f8fafc",
-  border: "1px solid rgba(148,163,184,0.2)",
-  borderRadius: 16,
-  padding: 14,
-  boxSizing: "border-box",
-  fontFamily: "monospace",
-  fontSize: 13,
-};
-const primaryButton: CSSProperties = {
-  border: 0,
-  padding: "12px 18px",
-  borderRadius: 14,
-  cursor: "pointer",
-  background: "linear-gradient(90deg, #0891b2, #7c3aed)",
-  color: "#fff",
-  fontWeight: 700,
-  boxShadow: "0 12px 30px rgba(14,116,144,0.28)",
-};
-const secondaryButton: CSSProperties = {
-  border: 0,
-  padding: "12px 18px",
-  borderRadius: 14,
-  cursor: "pointer",
-  background: "rgba(71,85,105,0.9)",
-  color: "#fff",
-  fontWeight: 600,
-};
-const buttonLink: CSSProperties = {
-  background: "rgba(51,65,85,0.88)",
-  color: "#fff",
-  textDecoration: "none",
-  padding: "12px 18px",
-  borderRadius: 14,
-  display: "inline-flex",
-  alignItems: "center",
-  fontWeight: 600,
-};
-const noticeStyle: CSSProperties = {
-  background: "rgba(8,47,73,0.7)",
-  border: "1px solid rgba(34,211,238,0.18)",
-  padding: 12,
-  borderRadius: 14,
-  color: "#cffafe",
-};
-const errorStyle: CSSProperties = {
-  background: "rgba(69,10,10,0.6)",
-  border: "1px solid rgba(248,113,113,0.22)",
-  padding: 12,
-  borderRadius: 14,
-  color: "#fecaca",
-};
-const cellStyle: CSSProperties = {
-  padding: 10,
-  borderBottom: "1px solid rgba(30,41,59,0.9)",
-  color: "#cbd5e1",
-};
-
-
-const miniButtonStyle: CSSProperties = {
-  border: "1px solid rgba(148,163,184,0.28)",
-  background: "rgba(15,23,42,0.75)",
-  color: "#cbd5e1",
-  borderRadius: 999,
-  padding: "6px 10px",
-  cursor: "pointer",
-};
